@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Product
 {
     #[ORM\Id]
@@ -57,7 +58,6 @@ class Product
     public function __construct()
     {
         $this->isDisabled = false;
-        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -160,6 +160,13 @@ class Product
 
         return $this;
     }
+    #[ORM\PrePersist]
+    public function setCreatedAtValue(): void
+    {
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTimeImmutable();
+        }
+    }
 
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
@@ -171,6 +178,11 @@ class Product
         $this->updatedAt = $updatedAt;
 
         return $this;
+    }
+    #[ORM\PreUpdate]
+    public function setUpdatedAtValue(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
     }
 
     public function getCategory(): ?Category
