@@ -11,6 +11,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\Form\FormError;
+
 
 #[Route('/admin/product')]
 #[IsGranted('ROLE_ADMIN')]
@@ -25,13 +29,58 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/new', name: 'app_admin_product_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request,
+                        EntityManagerInterface $entityManager,
+                        SluggerInterface $slugger): Response
     {
         $product = new Product();
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('imageFile')->getData();
+
+            if ($imageFile) {
+
+                $originalFilename = pathinfo(
+                    $imageFile->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+
+                $safeFilename = $slugger
+                    ->slug($originalFilename)
+                    ->lower();
+
+                $newFilename =
+                    $safeFilename . '-'
+                    . uniqid()
+                    . '.'
+                    . $imageFile->guessExtension();
+
+                try {
+                    $imageFile->move(
+                        $this->getParameter('products_directory'),
+                        $newFilename
+                    );
+
+                    $product->setImage($newFilename);
+
+                } catch (FileException $e) {
+
+                    $form->get('imageFile')->addError(
+                        new FormError(
+                            'Une erreur est survenue lors du téléchargement de l’image.'
+                        )
+                    );
+                }
+            }
+            if (!$form->isValid()) {
+                return $this->render('admin/product/new.html.twig', [
+                    'product' => $product,
+                    'form' => $form,
+                ], new Response(status: 422));
+            }
+
             $entityManager->persist($product);
             $entityManager->flush();
 

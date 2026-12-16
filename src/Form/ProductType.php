@@ -7,9 +7,11 @@ use App\Entity\Product;
 use App\Repository\CategoryRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
+use Symfony\Component\Validator\Constraints\File;
 
 
 class ProductType extends AbstractType
@@ -24,6 +26,26 @@ class ProductType extends AbstractType
             ])
             ->add('description', null, [
                 'label' => 'Description',
+            ])
+            ->add('imageFile', FileType::class, [
+                'label' => 'Image du produit',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new File([
+                        'maxSize' => '2M',
+                        'mimeTypes' => [
+                            'image/jpeg',
+                            'image/png',
+                            'image/webp',
+                        ],
+                        'maxSizeMessage' => 'L’image ne peut pas dépasser 2 Mo.',
+                        'mimeTypesMessage' => 'Veuillez envoyer une image JPG, PNG ou WEBP.',
+                    ]),
+                ],
+                'attr' => [
+                    'accept' => 'image/jpeg,image/png,image/webp',
+                ],
             ])
             ->add('pricePerDay', MoneyType::class, [
                 'label' => 'Prix par jour',
@@ -63,7 +85,8 @@ class ProductType extends AbstractType
                     return $qb;
                 },
                 'label' => 'Catégorie',
-            ]);
+            ])
+            ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void

@@ -21,7 +21,16 @@
             </tr>
             <tr>
                 <th>Image</th>
-                <td>{{ product.image }}</td>
+                <td>{% if product.image %}
+                        <img
+                                src="{{ asset('uploads/products/' ~ product.image) }}"
+                                alt="{{ product.name }}"
+                                width="250"
+                        >
+                    {% else %}
+                        Aucune image
+                    {% endif %}
+                </td>
             </tr>
             <tr>
                 <th>PricePerDay</th>
