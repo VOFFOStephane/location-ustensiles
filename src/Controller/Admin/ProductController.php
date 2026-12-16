@@ -14,6 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\Form\FormError;
+use App\Service\FileUploader;
 
 
 #[Route('/admin/product')]
@@ -29,9 +30,11 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/new', name: 'app_admin_product_new', methods: ['GET', 'POST'])]
-    public function new(Request $request,
-                        EntityManagerInterface $entityManager,
-                        SluggerInterface $slugger): Response
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        FileUploader $fileUploader
+    ): Response
     {
         $product = new Product();
         $form = $this->createForm(ProductType::class, $product);
@@ -42,26 +45,9 @@ final class ProductController extends AbstractController
 
             if ($imageFile) {
 
-                $originalFilename = pathinfo(
-                    $imageFile->getClientOriginalName(),
-                    PATHINFO_FILENAME
-                );
-
-                $safeFilename = $slugger
-                    ->slug($originalFilename)
-                    ->lower();
-
-                $newFilename =
-                    $safeFilename . '-'
-                    . uniqid()
-                    . '.'
-                    . $imageFile->guessExtension();
-
                 try {
-                    $imageFile->move(
-                        $this->getParameter('products_directory'),
-                        $newFilename
-                    );
+
+                    $newFilename = $fileUploader->upload($imageFile);
 
                     $product->setImage($newFilename);
 
@@ -112,13 +98,53 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_admin_product_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Product $product, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(
+        Request $request,
+        Product $product,
+        EntityManagerInterface $entityManager,
+        FileUploader $fileUploader
+    ): Response {
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            $oldImage = null;
+
+            $imageFile = $form->get('imageFile')->getData();
+
+            if ($imageFile) {
+
+                $oldImage = $product->getImage();
+
+                try {
+
+                    $newFilename = $fileUploader->upload($imageFile);
+
+                    $product->setImage($newFilename);
+
+                } catch (FileException $e) {
+
+                    $form->get('imageFile')->addError(
+                        new FormError(
+                            'Une erreur est survenue lors du téléchargement de l’image.'
+                        )
+                    );
+                }
+            }
+
+            if (!$form->isValid()) {
+                return $this->render('admin/product/edit.html.twig', [
+                    'product' => $product,
+                    'form' => $form,
+                ], new Response(status: 422));
+            }
+
             $entityManager->flush();
+
+            if ($oldImage !== null) {
+                $fileUploader->remove($oldImage);
+            }
 
             $this->addFlash(
                 'success',
@@ -142,21 +168,28 @@ final class ProductController extends AbstractController
     public function delete(
         Request $request,
         Product $product,
-        EntityManagerInterface $entityManager
-    ): Response
-    {
-        if ($this->isCsrfTokenValid(
-            'delete' . $product->getId(),
-            $request->getPayload()->getString('_token')
-        )) {
+        EntityManagerInterface $entityManager,
+        FileUploader $fileUploader
+    ): Response {
+        if (
+            $this->isCsrfTokenValid(
+                'delete' . $product->getId(),
+                $request->getPayload()->getString('_token')
+            )
+        ) {
+
+            $image = $product->getImage();
 
             $entityManager->remove($product);
             $entityManager->flush();
+
+            $fileUploader->remove($image);
 
             $this->addFlash(
                 'success',
                 'Le produit a été supprimé avec succès.'
             );
+
         } else {
 
             $this->addFlash(
