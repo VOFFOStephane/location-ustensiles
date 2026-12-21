@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration | DigitalRent{% endblock %}
+
+{% block body %}
+
+    <div class="min-h-screen bg-gray-100 md:flex">
+
+        {# Menu latéral #}
+        {% include 'admin/_sidebar.html.twig' %}
+
+        {# Contenu principal #}
+        <main class="min-w-0 flex-1 p-6">
+
+            {% block admin_content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+{% endblock %}

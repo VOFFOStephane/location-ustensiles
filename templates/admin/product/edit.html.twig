@@ -1,8 +1,8 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/base_admin.html.twig' %}
 
 {% block title %}Edit Product{% endblock %}
 
-{% block body %}
+{% block admin_content %}
     <h1>Edit Product</h1>
 
     {{ include('admin/product/_form.html.twig', {'button_label': 'Update'}) }}

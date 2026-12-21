@@ -1,0 +1,60 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<aside class="w-full bg-gray-900 p-6 text-white md:min-h-screen md:w-64 md:shrink-0">
+
+    <h2 class="mb-8 text-2xl font-bold">
+        DigitalRent
+    </h2>
+
+    <nav aria-label="Navigation administration">
+
+        <ul class="space-y-3">
+
+            {# Catégories #}
+            <li>
+                <a href="{{ path('app_admin_category_index') }}"
+                   class="block rounded-lg px-4 py-3
+                    {{ currentRoute starts with 'app_admin_category_'
+                   ? 'bg-blue-600 text-white'
+                   : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}"
+                        {% if currentRoute starts with 'app_admin_category_' %}
+                            aria-current="page"
+                        {% endif %}
+                >
+                    Catégories
+                </a>
+            </li>
+
+            {# Produits #}
+            <li>
+                <a href="{{ path('app_admin_product_index') }}"
+                   class="block rounded-lg px-4 py-3
+                {{ currentRoute starts with 'app_admin_product_'
+                   ? 'bg-blue-600 text-white'
+                   : 'text-gray-300 hover:bg-gray-700 hover:text-white' }}"
+                        {% if currentRoute starts with 'app_admin_product_' %}
+                            aria-current="page"
+                        {% endif %}
+                >
+                    Produits
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+    <div class="mt-10 border-t border-gray-700 pt-5">
+
+        <a href="{{ path('app_home') }}"
+           class="block rounded-lg px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white">
+            Retour au site
+        </a>
+
+        <a href="{{ path('app_logout') }}"
+           class="block rounded-lg px-4 py-3 text-red-400 hover:bg-gray-700 hover:text-red-300">
+            Déconnexion
+        </a>
+
+    </div>
+
+</aside>
