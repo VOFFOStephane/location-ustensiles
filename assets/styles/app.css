@@ -1,3 +1,32 @@
 @import "tailwindcss";
 
+/* Police Inter */
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Identité visuelle DigitalRent */
+@theme {
+    /* Couleur principale */
+    --color-primary: #1E3A8A;
+    --color-primary-dark: #172554;
+
+    /* Couleurs d'accent */
+    --color-accent: #F97316;
+    --color-accent-dark: #C2410C;
+
+    /* Couleurs neutres */
+    --color-background: #F9FAFB;
+    --color-surface: #FFFFFF;
+    --color-border: #E5E7EB;
+    --color-field: #6B7280;
+    --color-content: #1F2937;
+
+    /* Police principale */
+    --font-sans: "Inter", Arial, sans-serif;
+}
 

@@ -1,0 +1,47 @@
+<article class="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+
+    {# Image du produit #}
+    {% if product.image %}
+        <img
+                src="{{ asset('uploads/products/' ~ product.image) }}"
+                alt="{{ product.name }}"
+                class="h-48 w-full object-cover"
+        >
+    {% else %}
+        <div class="flex h-48 items-center justify-center bg-gray-200 text-gray-600">
+            Aucune image disponible
+        </div>
+    {% endif %}
+
+    {# Informations du produit #}
+    <div class="flex flex-1 flex-col p-5">
+
+        <p class="mb-2 text-sm text-gray-500">
+            {{ product.category.name }}
+        </p>
+
+        <h3 class="mb-3 text-lg font-semibold text-content">
+            {{ product.name }}
+        </h3>
+
+        <p class="mb-4 font-bold text-primary">
+            {{ product.pricePerDay|number_format(2, ',', ' ') }} € / jour
+        </p>
+
+        <a
+                href="#"
+                class="inline-block rounded-lg border border-primary px-4 py-2
+                   font-medium text-primary transition-colors
+                   hover:bg-primary hover:text-white
+                   focus-visible:outline-2 focus-visible:outline-offset-2
+                   focus-visible:outline-primary
+                   mt-auto
+                   self-start"
+
+        >
+            Voir le produit
+        </a>
+
+    </div>
+
+</article>

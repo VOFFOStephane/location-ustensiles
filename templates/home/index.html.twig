@@ -1,20 +1,63 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}Accueil | DigitalRent{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <main class="mx-auto max-w-7xl px-6 py-12">
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/wamp64/www/symfony/location-ustensiles/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>C:/wamp64/www/symfony/location-ustensiles/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
+        <section class="text-center">
+
+            <h1 class="mb-6 text-4xl font-bold text-primary">
+                Bienvenue sur DigitalRent
+            </h1>
+
+            <p class="mb-8 text-lg text-content">
+                Louez facilement vos ustensiles de cuisine
+                pour vos événements et vos besoins quotidiens.
+            </p>
+
+            <a
+                    href="#"
+                    class="inline-block cursor-pointer rounded-lg
+           bg-primary px-6 py-3
+           font-semibold text-white
+           transition-colors duration-200
+           hover:bg-primary-dark
+           focus-visible:outline-2
+           focus-visible:outline-offset-2
+           focus-visible:outline-primary"
+            >
+                Explorer le catalogue
+            </a>
+
+        </section>
+
+        <section class="mt-12">
+
+            <h2 class="mb-6 text-2xl font-bold text-primary">
+                Nos produits
+            </h2>
+
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+
+                {% for product in products %}
+
+                    {% include 'components/_product_card.html.twig'
+                        with { product: product } only %}
+
+                {% else %}
+
+                    <p class="text-gray-500">
+                        Aucun produit disponible.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
 {% endblock %}
